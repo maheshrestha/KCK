@@ -1,0 +1,48 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    # command: sh -c "yarn install --frozen-lockfile && yarn prisma migrate deploy && yarn start:dev"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - DATABASE_URL=postgresql://kck_dev_user:kck_dev_password@db_dev:5432/kck_dev_db
+      - AWS_REGION=ap-southeast-2
+      - SQS_QUEUE_URL=http://localhost:9324/queue/kck-dev-queue
+      # Enable polling for file changes in development
+      - CHOKIDAR_USEPOLLING=true
+      - WATCHPACK_POLLING=true
+    depends_on:
+      db_dev:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+  db_dev:
+    image: postgres:13
+    # command: postgres -c 'max_connections=5'
+    restart: always
+    container_name: kck_dev_db_container
+    ports:
+      - '5434:5432'
+    environment:
+      POSTGRES_USER: kck_dev_user
+      POSTGRES_PASSWORD: kck_dev_password
+      POSTGRES_DB: kck_dev_db
+    platform: linux/amd64
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kck_dev_user -d kck_dev_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
