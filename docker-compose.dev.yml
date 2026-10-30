@@ -9,19 +9,26 @@ services:
     volumes:
       - .:/app
       - /app/node_modules
-    # command: sh -c "yarn install --frozen-lockfile && yarn prisma migrate deploy && yarn start:dev"
     environment:
       - NODE_ENV=development
       - PORT=3000
       - DATABASE_URL=postgresql://kck_dev_user:kck_dev_password@db_dev:5432/kck_dev_db
-      - AWS_REGION=ap-southeast-2
-      - SQS_QUEUE_URL=http://localhost:9324/queue/kck-dev-queue
-      # Enable polling for file changes in development
+      - AWS_REGION=us-southeast-2
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_SESSION_TOKEN=test
+      - AWS_ENDPOINT_URL=http://localstack:4566
+      - SQS_QUEUE_URL=http://localstack:4566/000000000000/kck-dev-queue
+      - COGNITO_REGION=ap-southeast-2
+      - COGNITO_USER_POOL_ID=ap-southeast-2_C10vGdTvU
+      - COGNITO_CLIENT_ID=2du7hnknrpt8a9ndk64dees060
       - CHOKIDAR_USEPOLLING=true
       - WATCHPACK_POLLING=true
     depends_on:
       db_dev:
         condition: service_healthy
+      localstack:
+        condition: service_started
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
       interval: 30s
@@ -29,9 +36,28 @@ services:
       retries: 3
       start_period: 60s
     restart: unless-stopped
+
+  localstack:
+    image: localstack/localstack:3.8
+    container_name: kck_localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=sqs,cognito-idp
+      - DEBUG=1
+      - AWS_DEFAULT_REGION=us-east-1
+      - PERSISTENCE=0
+      - DOCKER_HOST=unix:///var/run/docker.sock
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:4566/_localstack/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
   db_dev:
     image: postgres:13
-    # command: postgres -c 'max_connections=5'
     restart: always
     container_name: kck_dev_db_container
     ports:

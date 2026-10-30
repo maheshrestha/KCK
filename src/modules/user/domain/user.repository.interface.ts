@@ -4,6 +4,7 @@ export interface IUserRepository {
   create(
     data: Omit<User, "id" | "createdAt" | "updatedAt" | "email"> & {
       email?: string;
+      password: string;
     },
   ): Promise<User>;
   findAll(): Promise<User[]>;

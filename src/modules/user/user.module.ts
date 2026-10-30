@@ -8,8 +8,10 @@ import {
   DeleteUserService,
   UpdateUserService,
 } from "./application/commands";
+import { AuthModule } from "../../infrastructure/auth/auth.module";
 
 @Module({
+  imports: [AuthModule],
   controllers: [UserController],
   providers: [
     GetUserService,

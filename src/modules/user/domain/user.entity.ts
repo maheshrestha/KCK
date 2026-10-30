@@ -3,6 +3,7 @@ import { UserRole } from "prisma/generated/enums";
 export class User {
   constructor(
     public readonly id: string,
+    public readonly sub: string,
     public readonly userName: string,
     public readonly email: string | undefined,
     public readonly firstName: string,

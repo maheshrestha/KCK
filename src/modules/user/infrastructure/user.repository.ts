@@ -8,9 +8,10 @@ import { CreateUserDto } from "../presentation/dto/create-user.dto";
 export class UserRepository implements IUserRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(data: CreateUserDto): Promise<User> {
+  async create(data: CreateUserDto & { sub?: string }): Promise<User> {
     return this.prisma.user.create({
       data: {
+        sub: data.sub ?? "",
         userName: data.userName,
         email: data.email,
         firstName: data.firstName,

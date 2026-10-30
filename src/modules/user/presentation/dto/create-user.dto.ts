@@ -12,6 +12,10 @@ export class CreateUserDto {
   @IsNotEmpty()
   userName: string;
 
+  @IsString()
+  @IsNotEmpty()
+  password: string;
+
   @IsEmail()
   @IsOptional()
   email?: string;

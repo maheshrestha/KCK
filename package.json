@@ -7,15 +7,20 @@
   "author": "Mahesh shrestha <maheshrestha_2007@hotmail.com>",
   "license": "MIT",
   "dependencies": {
+    "@aws-sdk/client-cognito-identity-provider": "^3.1160.0",
     "@nestjs/common": "^11.1.12",
     "@nestjs/config": "^4.0.3",
     "@nestjs/core": "^11.1.12",
+    "@nestjs/passport": "^12.0.0",
     "@nestjs/platform-express": "^11.1.12",
     "@prisma/adapter-pg": "^7.2.0",
     "@prisma/client": "^7.2.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.3",
     "joi": "^18.0.2",
+    "jwks-rsa": "^4.1.0",
+    "passport": "^0.7.0",
+    "passport-jwt": "^4.0.1",
     "pg": "^8.17.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
@@ -23,6 +28,7 @@
   "devDependencies": {
     "@nestjs/cli": "^11.0.16",
     "@types/node": "^25.0.9",
+    "@types/passport-jwt": "^4.0.1",
     "@typescript-eslint/eslint-plugin": "^8.53.0",
     "@typescript-eslint/parser": "^8.53.0",
     "eslint": "^9.39.2",

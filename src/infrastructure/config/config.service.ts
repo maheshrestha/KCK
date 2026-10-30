@@ -24,4 +24,16 @@ export class AppConfigService {
   get sqsQueueUrl(): string {
     return this.aws.sqsQueueUrl;
   }
+
+  get cognitoRegion(): string {
+    return this.aws.cognitoRegion;
+  }
+
+  get cognitoUserPoolId(): string {
+    return this.aws.cognitoUserPoolId;
+  }
+
+  get cognitoClientId(): string {
+    return this.aws.cognitoClientId;
+  }
 }
