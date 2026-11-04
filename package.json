@@ -55,7 +55,7 @@
     "type-check": "tsc --noEmit",
     "test": "jest",
     "test:watch": "jest --watch",
-    "test:e2e": "yarn docker-test:up && yarn db-test:deploy && DOTENV_CONFIG_PATH=.env.test jest --config ./test/jest-e2e.ts --runInBand && yarn docker-test:down",
+    "test:e2e": "yarn docker-test:down && yarn docker-test:up && yarn db-test:deploy && DOTENV_CONFIG_PATH=.env.test jest --config ./test/jest-e2e.ts --runInBand",
     "docker-test:up": "docker compose -f docker-compose.test.yml -p kck_test up -d --wait ",
     "db-test:deploy": "dotenv run -f .env.test -- prisma migrate deploy",
     "docker-test:down": "docker compose -f docker-compose.test.yml -p kck_test down --remove-orphans",

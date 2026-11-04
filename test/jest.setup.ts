@@ -3,16 +3,21 @@ jest.mock("@aws-sdk/client-cognito-identity-provider", () => {
     "@aws-sdk/client-cognito-identity-provider",
   );
 
+  let subCounter = 0;
+
   return {
     ...actual,
     CognitoIdentityProviderClient: jest.fn().mockImplementation(() => ({
-      send: jest.fn().mockResolvedValue({
+      send: jest.fn().mockImplementation(async () => ({
         User: {
           Attributes: [
-            { Name: "sub", Value: "00000000-0000-0000-0000-000000000000" },
+            {
+              Name: "sub",
+              Value: `test-sub-${Date.now()}-${++subCounter}`,
+            },
           ],
         },
-      }),
+      })),
     })),
     AdminCreateUserCommand: jest.fn().mockImplementation((input) => input),
     AdminDeleteUserCommand: jest.fn().mockImplementation((input) => input),

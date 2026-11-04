@@ -2,7 +2,7 @@ import { INestApplication, ValidationPipe } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { faker } from "@faker-js/faker";
 import request from "supertest";
-import { CreateUserService } from "../application/commands";
+import { CreateUserService, DeleteUserService } from "../application/commands";
 import { UserRole } from "prisma/generated/enums";
 import { PrismaService } from "@src/infrastructure/database/prisma.service";
 import { AppModule } from "@src/app.module";
@@ -11,6 +11,7 @@ describe("UsersController (e2e)", () => {
   let app: INestApplication;
   let prismaService: PrismaService;
   let createUserService: CreateUserService;
+  let deleteUserService: DeleteUserService;
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -32,8 +33,7 @@ describe("UsersController (e2e)", () => {
 
     // Get CreateUserService instance for user operations
     createUserService = app.get(CreateUserService);
-    // deleteUserService = app.get(DeleteUserService);
-    // updateUserService = app.get(UpdateUserService);
+    deleteUserService = app.get(DeleteUserService);
   });
 
   beforeEach(async () => {
@@ -42,6 +42,7 @@ describe("UsersController (e2e)", () => {
   });
 
   describe("Users Module (e2e)", () => {
+    let createdUserId: string;
     describe("POST /users", () => {
       it("should create a new user successfully", async () => {
         const createUserDto = {
@@ -49,31 +50,28 @@ describe("UsersController (e2e)", () => {
           firstName: faker.person.firstName(),
           lastName: faker.person.lastName(),
           role: UserRole.Chief,
-          // sub: faker.string.uuid(),
           password: "StrongPass!123",
           userName: faker.internet.username(),
         };
 
-        return (
-          request(app.getHttpServer())
-            .post("/users")
-            .send(createUserDto)
-            // .expect(201)
-            .expect((res) => {
-              expect(res.body).toHaveProperty("id");
-              expect(res.body.email).toBe(createUserDto.email);
-              expect(res.body.firstName).toBe(createUserDto.firstName);
-              expect(res.body.lastName).toBe(createUserDto.lastName);
-              expect(res.body.role).toBe(createUserDto.role);
-              // expect(res.body.sub).toBe(createUserDto.sub);
-              expect(res.body.userName).toBe(createUserDto.userName);
-              expect(res.body).toHaveProperty("createdAt");
-              expect(res.body).toHaveProperty("updatedAt");
+        return request(app.getHttpServer())
+          .post("/users")
+          .send(createUserDto)
+          .expect(201)
+          .expect((res) => {
+            expect(res.body).toHaveProperty("id");
+            expect(res.body.email).toBe(createUserDto.email);
+            expect(res.body.firstName).toBe(createUserDto.firstName);
+            expect(res.body.lastName).toBe(createUserDto.lastName);
+            expect(res.body.role).toBe(createUserDto.role);
+            // expect(res.body.sub).toBe(createUserDto.sub);
+            expect(res.body.userName).toBe(createUserDto.userName);
+            expect(res.body).toHaveProperty("createdAt");
+            expect(res.body).toHaveProperty("updatedAt");
 
-              // Store for later tests
-              // createdUserId = res.body.id;
-            })
-        );
+            // Store for later tests
+            createdUserId = res.body.id;
+          });
       });
 
       it("should fail to create user with duplicate userName", () =>
@@ -176,7 +174,6 @@ describe("UsersController (e2e)", () => {
             expect(foundUser.firstName).toBe(newUser.firstName);
             expect(foundUser.lastName).toBe(newUser.lastName);
             expect(foundUser.role).toBe(UserRole.Chief);
-            // expect(foundUser.sub).toBe(newUser.sub);
             expect(foundUser.userName).toBe(newUser.userName);
           });
       });
@@ -202,7 +199,6 @@ describe("UsersController (e2e)", () => {
             expect(res.body.firstName).toBe(createdUser.firstName);
             expect(res.body.lastName).toBe(createdUser.lastName);
             expect(res.body.role).toBe(UserRole.Chief);
-            // expect(res.body.sub).toBe(createdUser.sub);
             expect(res.body.userName).toBe(createdUser.userName);
             expect(res.body).toHaveProperty("createdAt");
             expect(res.body).toHaveProperty("updatedAt");
@@ -285,84 +281,82 @@ describe("UsersController (e2e)", () => {
       });
     });
 
-    // describe("DELETE /users/:id", () => {
-    //   it("should soft delete a user", async () => {
-    //     const createdUser = await createUserService.createUser({
-    //       email: faker.internet.email(),
-    //       firstName: faker.person.firstName(),
-    //       lastName: faker.person.lastName(),
-    //       role: UserRole.Chief,
-    //       userName: faker.internet.username(),
-    //       password: "StrongPass!123",
-    //     });
+    describe("DELETE /users/:id", () => {
+      it("should soft delete a user", async () => {
+        const createdUser = await createUserService.createUser({
+          email: faker.internet.email(),
+          firstName: faker.person.firstName(),
+          lastName: faker.person.lastName(),
+          role: UserRole.Chief,
+          userName: faker.internet.username(),
+          password: "StrongPass!123",
+        });
 
-    //     return request(app.getHttpServer())
-    //       .delete(`/users/${createdUser.id}`)
-    //       .expect(200)
-    //       .expect((res) => {
-    //         expect(res.body.id).toBe(createdUser.id);
-    //         expect(res.body).toHaveProperty("deletedAt");
-    //         expect(res.body.deletedAt).not.toBeNull();
-    //       });
-    //   });
+        return request(app.getHttpServer())
+          .delete(`/users/${createdUser.id}`)
+          .expect(204)
+          .expect((res) => {
+            expect(res.text).toBe("");
+          });
+      });
 
-    //   it("should not include soft deleted users in GET /users", () =>
-    //     request(app.getHttpServer())
-    //       .get("/users")
-    //       .expect(200)
-    //       .expect((res) => {
-    //         expect(Array.isArray(res.body)).toBe(true);
-    //         // The deleted user should not be in the list
-    //         const deletedUser = res.body.find(
-    //           (user) => user.id === createdUserId,
-    //         );
-    //         expect(deletedUser).toBeUndefined();
-    //       }));
+      it("should not include soft deleted users in GET /users", () =>
+        request(app.getHttpServer())
+          .get("/users")
+          .expect(200)
+          .expect((res) => {
+            expect(Array.isArray(res.body)).toBe(true);
+            // The deleted user should not be in the list
+            const deletedUser = res.body.find(
+              (user) => user.id === createdUserId,
+            );
+            expect(deletedUser).toBeUndefined();
+          }));
 
-    //   it("should return null when getting a soft deleted user by ID", async () => {
-    //     // create and then soft delete a user
-    //     const createdUser = await createUserService.createUser({
-    //       email: faker.internet.email(),
-    //       firstName: faker.person.firstName(),
-    //       lastName: faker.person.lastName(),
-    //       role: UserRole.Chief,
-    //       userName: faker.internet.username(),
-    //       password: "StrongPass!123",
-    //     });
+      it("should return null when getting a soft deleted user by ID", async () => {
+        // create and then soft delete a user
+        const createdUser = await createUserService.createUser({
+          email: faker.internet.email(),
+          firstName: faker.person.firstName(),
+          lastName: faker.person.lastName(),
+          role: UserRole.Chief,
+          userName: faker.internet.username(),
+          password: "StrongPass!123",
+        });
 
-    //     await deleteUserService.deleteUser(createdUser.id);
+        await deleteUserService.deleteUser(createdUser.id);
 
-    //     await request(app.getHttpServer())
-    //       .get(`/users/${createdUser.id}`)
-    //       .expect(404)
-    //       .expect((res) => {
-    //         expect(res.body.message).toBe(
-    //           `User with ID ${createdUser.id} not found`,
-    //         );
-    //       });
-    //   });
+        await request(app.getHttpServer())
+          .get(`/users/${createdUser.id}`)
+          .expect(404)
+          .expect((res) => {
+            expect(res.body.message).toBe(
+              `User with ID ${createdUser.id} not found`,
+            );
+          });
+      });
 
-    //   it("should return 404 when trying to update a soft deleted user", () => {
-    //     const updateUserDto = {
-    //       firstName: "Should not work",
-    //     };
+      it("should return 404 when trying to update a soft deleted user", () => {
+        const updateUserDto = {
+          firstName: "Should not work",
+        };
 
-    //     return request(app.getHttpServer())
-    //       .patch(`/users/${createdUserId}`)
-    //       .send(updateUserDto)
-    //       .expect(404);
-    //   });
+        return request(app.getHttpServer())
+          .patch(`/users/${createdUserId}`)
+          .send(updateUserDto)
+          .expect(404);
+      });
 
-    //   it("should return 404 when trying to delete a non-existent user", () =>
-    //     request(app.getHttpServer())
-    //       .delete("/users/00000000-0000-0000-0000-000000000000")
-    //       .expect(404)
-    //       .expect((res) => {
-    //         expect(res.body.message).toBe(
-    //           "User with ID 00000000-0000-0000-0000-000000000000 not found",
-    //         );
-    //       }));
-    // });
+      it("should return 404 when trying to delete a non-existent user", () =>
+        request(app.getHttpServer())
+          .delete("/users/00000000-0000-0000-0000-000000000000")
+          .expect(404)
+          .expect((res) => {
+            expect(res.body.message).toBe(
+              "User with ID 00000000-0000-0000-0000-000000000000 not found",
+            );
+          }));
+    });
   });
 
   afterAll(async () => {
