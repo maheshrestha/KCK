@@ -1,14 +1,7 @@
-import {
-  Injectable,
-  OnModuleInit,
-  OnModuleDestroy,
-  Inject,
-} from "@nestjs/common";
-import { ConfigType } from "@nestjs/config";
+import { Injectable, OnModuleInit, OnModuleDestroy } from "@nestjs/common";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 import { PrismaClient } from "prisma/generated/client";
-import { databaseConfig } from "../config/database.config";
 import { AppConfigService } from "../config/config.service";
 
 @Injectable()
@@ -16,23 +9,12 @@ export class PrismaService
   extends PrismaClient
   implements OnModuleInit, OnModuleDestroy
 {
-  constructor(
-    private readonly config: AppConfigService,
-    @Inject(databaseConfig.KEY)
-    dbConfig: ConfigType<typeof databaseConfig>,
-  ) {
-    console.log("Database URL:", config.databaseUrl); // Log the database URL for debugging
-    // 1. Set up the native driver pool
+  constructor(config: AppConfigService) {
     const pool = new Pool({
-      connectionString: dbConfig.url,
-      max: dbConfig.poolSize,
+      connectionString: config.databaseUrl,
+      max: config.poolSize,
     });
-
-    // 2. Set up the Prisma driver adapter
-    const adapter = new PrismaPg(pool);
-
-    // 3. Pass the adapter to the PrismaClient constructor
-    super({ adapter });
+    super({ adapter: new PrismaPg(pool) });
   }
 
   async onModuleInit(): Promise<void> {

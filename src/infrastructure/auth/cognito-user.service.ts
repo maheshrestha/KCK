@@ -16,7 +16,12 @@ export class CognitoUserService {
     createUserDto: CreateUserDto,
   ): Promise<AdminCreateUserCommandOutput> {
     const client = new CognitoIdentityProviderClient({
-      region: this.config.cognitoRegion,
+      region: this.config.awsRegion,
+      endpoint: "https://cognito-idp.ap-southeast-2.amazonaws.com",
+      credentials: {
+        accessKeyId: this.config.awsAccessKeyId,
+        secretAccessKey: this.config.awsSecretAccessKey,
+      },
     });
 
     const userAttributes = [
@@ -43,7 +48,7 @@ export class CognitoUserService {
 
   async deleteUser(username: string): Promise<void> {
     const client = new CognitoIdentityProviderClient({
-      region: this.config.cognitoRegion,
+      region: this.config.awsRegion,
     });
 
     await client.send(

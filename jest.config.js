@@ -1,0 +1,22 @@
+module.exports = {
+  preset: "ts-jest",
+  moduleFileExtensions: ["js", "json", "ts"],
+  rootDir: "src",
+  testMatch: ["**/*.spec.ts"],
+  transform: {
+    "^.+\\.(t|j)s$": "ts-jest",
+  },
+  collectCoverageFrom: ["**/*.(t|j)s"],
+  coverageDirectory: "../coverage",
+  testEnvironment: "node",
+  moduleDirectories: ["node_modules", "<rootDir>"],
+  moduleNameMapper: {
+    "^@src/(.*)$": "<rootDir>/$1",
+    "^@modules/(.*)$": "<rootDir>/modules/$1",
+    "^@common/(.*)$": "<rootDir>/common/$1",
+    "^@database/(.*)$": "<rootDir>/infra/database/$1",
+    "^@test/(.*)$": "<rootDir>/../test/$1",
+    "^prisma/(.*)$": "<rootDir>/../prisma/$1",
+  },
+  transformIgnorePatterns: ["/node_modules/(?!(@faker-js/faker)/)"],
+};

@@ -2,12 +2,13 @@ import {
   Controller,
   Get,
   Post,
-  Put,
   Delete,
   Body,
   Param,
   HttpCode,
   HttpStatus,
+  Patch,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   CreateUserService,
@@ -47,13 +48,15 @@ export class UserController {
   }
 
   @Get(":id")
-  async findOne(@Param("id") id: string): Promise<UserResponseDto> {
+  async findOne(
+    @Param("id", ParseUUIDPipe) id: string,
+  ): Promise<UserResponseDto> {
     return this.getUserService.getUserById(id);
   }
 
-  @Put(":id")
+  @Patch(":id")
   async update(
-    @Param("id") id: string,
+    @Param("id", ParseUUIDPipe) id: string,
     @Body() updateUserDto: UpdateUserDto,
   ): Promise<UserResponseDto> {
     return this.updateUserService.updateUser(id, updateUserDto);
@@ -61,7 +64,7 @@ export class UserController {
 
   @Delete(":id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  async remove(@Param("id") id: string): Promise<void> {
+  async remove(@Param("id", ParseUUIDPipe) id: string): Promise<void> {
     return this.deleteUserService.deleteUser(id);
   }
 }

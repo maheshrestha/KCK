@@ -9,21 +9,8 @@ services:
     volumes:
       - .:/app
       - /app/node_modules
-    environment:
-      - NODE_ENV=development
-      - PORT=3000
-      - DATABASE_URL=postgresql://kck_dev_user:kck_dev_password@db_dev:5432/kck_dev_db
-      - AWS_REGION=us-southeast-2
-      - AWS_ACCESS_KEY_ID=test
-      - AWS_SECRET_ACCESS_KEY=test
-      - AWS_SESSION_TOKEN=test
-      - AWS_ENDPOINT_URL=http://localstack:4566
-      - SQS_QUEUE_URL=http://localstack:4566/000000000000/kck-dev-queue
-      - COGNITO_REGION=ap-southeast-2
-      - COGNITO_USER_POOL_ID=ap-southeast-2_C10vGdTvU
-      - COGNITO_CLIENT_ID=2du7hnknrpt8a9ndk64dees060
-      - CHOKIDAR_USEPOLLING=true
-      - WATCHPACK_POLLING=true
+    env_file:
+      - .env
     depends_on:
       db_dev:
         condition: service_healthy

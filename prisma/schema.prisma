@@ -28,6 +28,6 @@ model User {
 }
 
 enum UserRole {
-  KCK        @map("HMC Admin")
-  CHEF       @map("FOH Manager")
+  KCK_Admin @map("KCK Admin")
+  Chief     @map("Chief")
 }

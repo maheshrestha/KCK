@@ -24,7 +24,7 @@ export type AuthenticatedUser = {
 @Injectable()
 export class CognitoStrategy extends PassportStrategy(Strategy, "jwt") {
   constructor(private readonly config: AppConfigService) {
-    const region = config.cognitoRegion;
+    const region = config.awsRegion;
     const userPoolId = config.cognitoUserPoolId;
     const clientId = config.cognitoClientId;
     const issuerUrl = `https://cognito-idp.${region}.amazonaws.com/${userPoolId}`;

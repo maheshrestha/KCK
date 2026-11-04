@@ -17,16 +17,23 @@ export class AppConfigService {
     return this.database.url;
   }
 
+  get poolSize(): number {
+    return this.database.poolSize;
+  }
+
   get awsRegion(): string {
     return this.aws.region;
+  }
+  get awsAccessKeyId(): string {
+    return this.aws.accessKeyId;
+  }
+
+  get awsSecretAccessKey(): string {
+    return this.aws.secretAccessKey;
   }
 
   get sqsQueueUrl(): string {
     return this.aws.sqsQueueUrl;
-  }
-
-  get cognitoRegion(): string {
-    return this.aws.cognitoRegion;
   }
 
   get cognitoUserPoolId(): string {
