@@ -56,6 +56,10 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
+      # Generate the Prisma Client based on the schema.
+      - name: Generate Prisma Client
+        run: yarn prisma generate
+
       # Execute the backend's Jest unit test suite.
       - name: Run backend unit tests
         # --runInBand runs Jest tests serially in one process.

@@ -1,4 +1,6 @@
-import "dotenv/config";
+import { config } from "dotenv";
+
+config({ path: [".env.test", ".env"] });
 
 export default {
   moduleFileExtensions: ["js", "json", "ts"],
@@ -19,6 +21,6 @@ export default {
     "^prisma/(.*)$": "<rootDir>/prisma/$1",
   },
   transformIgnorePatterns: [
-    "/node_modules/(?!(@faker-js/faker|@nestjs/passport|jose|jwks-rsa)/)",
+    "/node_modules/(?!(@faker-js/faker|@nestjs/passport|@nestjs/jwt|jose|jwks-rsa)/)",
   ],
 };
