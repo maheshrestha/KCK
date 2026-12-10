@@ -53,11 +53,18 @@ WORKDIR /app
 # Install curl for health checks
 RUN apk add --no-cache curl
 
+# Add AWS RDS trusted CA bundle
+COPY certs/global-bundle.pem /app/certs/global-bundle.pem
+
+# Tell Node.js to trust the AWS RDS CA certificates
+ENV NODE_EXTRA_CA_CERTS=/app/certs/global-bundle.pem
+
 # Copy package files
 COPY package.json yarn.lock ./
 
 COPY prisma.config.ts ./prisma.config.ts
-# Copy Prisma schema and migrations for production
+
+# Copy Prisma schema and migrations
 COPY --from=builder /app/prisma ./prisma
 
 # Install only production dependencies (this will also run prisma generate via postinstall)
@@ -65,11 +72,9 @@ COPY --from=builder /app/prisma ./prisma
 ENV DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy"
 RUN yarn install --production --frozen-lockfile
 
-# Copy built application from builder
+# Copy built application
 COPY --from=builder /app/dist ./dist
 
-# Expose application port
 EXPOSE 3000
 
-# Run migrations and start the application
 CMD ["sh", "-c", "yarn prisma migrate deploy && node dist/src/main"]
