@@ -129,8 +129,8 @@ jobs:
           # Obtain the registry URL from the ECR login action.
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
 
-          # Chooses which ECR repository to use based on the environment selected eg. kck-backend-ecr-repo-dev or kck-backend-ecr-repo-prod.
-          ECR_REPOSITORY: kck-backend-ecr-repo-${{ steps.set-env.outputs.ENV }}
+          # Chooses which ECR repository to use based on the environment selected eg. dev-kck-backend-ecr-repo or prod-kck-backend-ecr-repo.
+          ECR_REPOSITORY: ${{ steps.set-env.outputs.ENV }}-kck-backend-ecr-repo
 
           # Use the Git commit SHA as a unique image tag.
           IMAGE_TAG: ${{ github.sha }}
@@ -156,11 +156,11 @@ jobs:
       - name: Update ECS service
         env:
           # Select the ECS cluster.
-          CLUSTER_NAME: kck-backend-ecs-cluster
+          CLUSTER_NAME: ${{ steps.set-env.outputs.ENV }}-kck-backend-ecs-cluster
 
 
           # Select the ECS service corresponding to the environment.
-          SERVICE_NAME: kck-backend-ecs-service-${{ steps.set-env.outputs.ENV }}
+          SERVICE_NAME: ${{ steps.set-env.outputs.ENV }}-kck-backend-ecs-service
 
         # Execute the AWS CLI command to update the service.
         run: |
@@ -173,8 +173,8 @@ jobs:
       # Wait until ECS reports the service as stable.
       - name: Wait for service stability
         env:
-          CLUSTER_NAME: kck-backend-ecs-cluster
-          SERVICE_NAME: kck-backend-ecs-service-${{ steps.set-env.outputs.ENV }}
+          CLUSTER_NAME: ${{ steps.set-env.outputs.ENV }}-kck-backend-ecs-cluster
+          SERVICE_NAME: ${{ steps.set-env.outputs.ENV }}-kck-backend-ecs-service
 
         # The command exits unsuccessfully if stability is not reached
         # within the AWS CLI waiter's configured retry period.
