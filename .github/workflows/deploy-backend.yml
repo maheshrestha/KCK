@@ -173,7 +173,7 @@ jobs:
       # Wait until ECS reports the service as stable.
       - name: Wait for service stability
         env:
-          CLUSTER_NAME: ${{ steps.set-env.outputs.ENV }}-kck-backend-ecs-cluster
+          CLUSTER_NAME: ${{ steps.set-env.outputs.ENV }}-kck-ecs-cluster
           SERVICE_NAME: ${{ steps.set-env.outputs.ENV }}-kck-backend-ecs-service
 
         # The command exits unsuccessfully if stability is not reached
