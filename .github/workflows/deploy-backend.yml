@@ -115,6 +115,14 @@ jobs:
           aws-secret-access-key: ${{ steps.set-env.outputs.ENV == 'prod' && secrets.AWS_PROD_SECRET_ACCESS_KEY || secrets.AWS_DEV_SECRET_ACCESS_KEY }}
           aws-region: ${{ env.AWS_REGION }}
 
+      # Register ARM64 emulation for building Linux ARM64 images on the AMD64 runner.
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      # Create a Buildx builder that can use the registered emulators.
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
       # Authenticate Docker with Amazon Elastic Container Registry.
       - name: Login to Amazon ECR
         id: login-ecr
@@ -156,7 +164,7 @@ jobs:
       - name: Update ECS service
         env:
           # Select the ECS cluster.
-          CLUSTER_NAME: ${{ steps.set-env.outputs.ENV }}-kck-ecs-cluster
+          CLUSTER_NAME: ${{ steps.set-env.outputs.ENV }}-kck-backend-ecs-cluster
 
 
           # Select the ECS service corresponding to the environment.
@@ -173,7 +181,7 @@ jobs:
       # Wait until ECS reports the service as stable.
       - name: Wait for service stability
         env:
-          CLUSTER_NAME: ${{ steps.set-env.outputs.ENV }}-kck-ecs-cluster
+          CLUSTER_NAME: ${{ steps.set-env.outputs.ENV }}-kck-backend-ecs-cluster
           SERVICE_NAME: ${{ steps.set-env.outputs.ENV }}-kck-backend-ecs-service
 
         # The command exits unsuccessfully if stability is not reached
@@ -188,7 +196,7 @@ jobs:
       - name: Deployment successful
         env:
           DEPLOY_ENV: ${{ steps.set-env.outputs.ENV }}
-          IMAGE: ${{ steps.build-image.outputs.image }}
+          IMAGE: ${{ steps.build-image.outputs.image_sha }}
 
         # Print a summary in the GitHub Actions logs.
         run: |
