@@ -139,7 +139,7 @@ jobs:
         run: |
           # Build the Docker image and tag it with the commit SHA and Push the uniquely tagged image to ECR.
           docker buildx build \
-          --platform linux/amd64 \
+          --platform linux/arm64 \
           --tag "$ECR_REGISTRY/$ECR_REPOSITORY:latest" \
           --tag "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" \
           --push \
@@ -156,7 +156,7 @@ jobs:
       - name: Update ECS service
         env:
           # Select the ECS cluster.
-          CLUSTER_NAME: ${{ steps.set-env.outputs.ENV }}-kck-backend-ecs-cluster
+          CLUSTER_NAME: ${{ steps.set-env.outputs.ENV }}-kck-ecs-cluster
 
 
           # Select the ECS service corresponding to the environment.
